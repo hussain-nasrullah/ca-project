@@ -1,0 +1,18 @@
+# Vivado build outputs (regenerated on each run)
+.Xil/
+*.cache/
+*.gen/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+vivado*.jou
+vivado*.log
+vivado*.str
+*.backup.jou
+*.backup.log
+webtalk*
+usage_statistics_webtalk.*
+
+# macOS
+.DS_Store
