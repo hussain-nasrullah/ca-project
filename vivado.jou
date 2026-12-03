@@ -2,22 +2,11 @@
 # Vivado v2020.1 (64-bit)
 # SW Build 2902540 on Wed May 27 19:54:49 MDT 2020
 # IP Build 2902112 on Wed May 27 22:43:36 MDT 2020
-# Start of session at: Fri Nov 13 08:34:18 2026
-# Process ID: 20496
+# Start of session at: Tue Dec  1 13:46:05 2026
+# Process ID: 29088
 # Current directory: C:/Users/ta10580/Downloads/CA-Labs/CA-Labs/LAB11
-# Command line: vivado.exe -gui_launcher_event rodinguilauncherevent23964 C:\Users\ta10580\Downloads\CA-Labs\CA-Labs\LAB11\lab11.xpr
+# Command line: vivado.exe -gui_launcher_event rodinguilauncherevent31392 C:\Users\ta10580\Downloads\CA-Labs\CA-Labs\LAB11\lab11.xpr
 # Log file: C:/Users/ta10580/Downloads/CA-Labs/CA-Labs/LAB11/vivado.log
 # Journal file: C:/Users/ta10580/Downloads/CA-Labs/CA-Labs/LAB11\vivado.jou
 #-----------------------------------------------------------
-start_gui
-open_project C:/Users/ta10580/Downloads/CA-Labs/CA-Labs/LAB11/lab11.xpr
-update_compile_order -fileset sources_1
-synth_design -rtl -name rtl_1
-launch_simulation
-reset_run synth_1
-launch_runs synth_1 -jobs 10
-wait_on_run synth_1
-open_run synth_1 -name synth_1
-report_timing_summary -delay_type min_max -report_unconstrained -check_timing_verbose -max_paths 10 -input_pins -routable_nets -name timing_1
-report_utilization -name utilization_1
-report_timing_summary -delay_type min_max -report_unconstrained -check_timing_verbose -max_paths 10 -input_pins -routable_nets -name timing_2
+start_guioopen_project C:/Users/ta10580/Downloads/CA-Labs/CA-Labs/LAB11/lab11.xpruupdate_compile_order -fileset sources_1
