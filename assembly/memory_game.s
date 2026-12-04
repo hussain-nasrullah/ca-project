@@ -19,6 +19,7 @@
 #   0x000 - 0x0FF  data memory (stack)
 #   0x100          LEDs     (write, low 16 bits)
 #   0x200          switches (read, low 16 bits)
+#   0x300          BTNU button (read, bit 0; not used by this game)
 #
 # Registers used by main:
 #   x8  = I/O base address 0x100

@@ -62,11 +62,11 @@
         <mxCell id="ledm" value="LED Module&lt;br&gt;0x100 · write with sw" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=11;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" vertex="1" parent="1">
           <mxGeometry x="1000" y="660" width="200" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="map" value="Memory map&lt;br&gt;0x000–0x0FF data memory (stack,&lt;br&gt;sp starts at 0x100)&lt;br&gt;0x100 LEDs, write low 16 bits&lt;br&gt;0x200 switches, read low 16 bits&lt;br&gt;&lt;br&gt;x8 = 0x100 (I/O base):&lt;br&gt;sw rX, 0(x8) → LEDs&lt;br&gt;lw rX, 256(x8) ← switches" style="shape=note;size=14;whiteSpace=wrap;html=1;fontSize=11;align=left;spacingLeft=6;verticalAlign=top;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" vertex="1" parent="1">
-          <mxGeometry x="1270" y="90" width="210" height="190" as="geometry" />
+        <mxCell id="map" value="Memory map&lt;br&gt;0x000–0x0FF data memory (stack,&lt;br&gt;sp starts at 0x100)&lt;br&gt;0x100 LEDs, write low 16 bits&lt;br&gt;0x200 switches, read low 16 bits&lt;br&gt;0x300 BTNU button, read bit 0&lt;br&gt;&lt;br&gt;x8 = 0x100 (I/O base):&lt;br&gt;sw rX, 0(x8) → LEDs&lt;br&gt;lw rX, 256(x8) ← switches" style="shape=note;size=14;whiteSpace=wrap;html=1;fontSize=11;align=left;spacingLeft=6;verticalAlign=top;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1270" y="90" width="210" height="200" as="geometry" />
         </mxCell>
         <mxCell id="timing" value="Timing&lt;br&gt;1 instruction = 1 µs (1 MHz).&lt;br&gt;All game delays are assembly&lt;br&gt;loops; no hardware timers." style="shape=note;size=14;whiteSpace=wrap;html=1;fontSize=11;align=left;spacingLeft=6;verticalAlign=top;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" vertex="1" parent="1">
-          <mxGeometry x="1270" y="300" width="210" height="90" as="geometry" />
+          <mxGeometry x="1270" y="310" width="210" height="90" as="geometry" />
         </mxCell>
         <mxCell id="e1" value="clk" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#000000;fontColor=#000000;" edge="1" parent="1" source="clk" target="cdiv">
           <mxGeometry relative="1" as="geometry" />
@@ -135,6 +135,7 @@
         </mxCell>
         <mxCell id="e16" value="[9:8] = 10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#000000;fontColor=#000000;startArrow=block;startFill=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="dec" target="swm">
           <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="14" as="offset" />
             <Array as="points">
               <mxPoint x="400" y="560" />
             </Array>
@@ -153,7 +154,13 @@
         <mxCell id="e19" value="16 bits" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#000000;fontColor=#000000;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sw" target="swm">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e20" value="16 bits" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#000000;fontColor=#000000;" edge="1" parent="1" source="ledm" target="leds">
+        <mxCell id="btnu" value="BTNU button&lt;br&gt;pin T18 (Task 1 reset)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=11;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="40" y="520" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="e20" value="bit 0 at 0x300 ([9:8] = 11)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#000000;fontColor=#000000;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" edge="1" parent="1" source="btnu" target="dec">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e21" value="16 bits" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#000000;fontColor=#000000;" edge="1" parent="1" source="ledm" target="leds">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

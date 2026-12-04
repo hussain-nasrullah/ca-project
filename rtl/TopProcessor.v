@@ -21,10 +21,15 @@
 
 
 module topProcessor #(
-    parameter CLK_DIV = 100            // 100 MHz board clock / 100 = 1 MHz CPU clock
+    parameter CLK_DIV = 100,           // 100 MHz board clock / 100 = 1 MHz CPU clock
+    // Program in instruction memory:
+    //   "instructions.mem"       Task 2: memory game (assembly/memory_game.s)
+    //   "instructions_task1.mem" Task 1: Lab 10 FSM (assembly/fsm_countdown.s)
+    parameter PROGRAM = "instructions.mem"
 )(
     input  wire clk,                   // 100 MHz board clock (W5)
-    input  wire rst,                   // BTNC
+    input  wire rst,                   // BTNC: hardware reset
+    input  wire btnU,                  // BTNU: memory-mapped button (lw at 0x300)
     input  wire [15:0] switches,
     output wire [15:0] LEDs
 );
@@ -79,6 +84,7 @@ AddressDecoder address_decoder_inst (
     .writeEnable(MemWrite),
     .writeData(readData2),
     .switches_in(switches),
+    .button_in(btnU),
     .readData(mem_readData),
     .leds_out(LEDs)
 );
@@ -113,7 +119,7 @@ BranchControl branch_ctrl_inst (
     .PCSrc(PCSrc)
 );
 
-instructionMemory inst_mem (
+instructionMemory #(.MEM_FILE(PROGRAM)) inst_mem (
     .instAddress(PCout),
     .instruction(instruction)
 );

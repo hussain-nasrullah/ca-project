@@ -21,7 +21,8 @@
 
 
 module instructionMemory#(
-    parameter OPERAND_LENGTH = 31
+    parameter OPERAND_LENGTH = 31,
+    parameter MEM_FILE = "instructions.mem"   // program to load
     )(
     input [OPERAND_LENGTH:0] instAddress,
     output reg [31:0] instruction
@@ -39,7 +40,7 @@ reg [7:0] memory [0:1023];
 
     // Initialize memory (one byte per line, little endian)
     initial begin
-        $readmemh("instructions.mem", memory);
+        $readmemh(MEM_FILE, memory);
     end
 
 

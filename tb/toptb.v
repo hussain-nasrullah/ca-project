@@ -25,6 +25,7 @@ module tb_TopLevelProcessor();
         .clk(clk),
         .rst(rst),
         .switches(switches),
+        .btnU(1'b0),
         .LEDs(LEDs)
     );
 

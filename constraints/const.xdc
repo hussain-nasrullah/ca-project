@@ -12,6 +12,10 @@ create_generated_clock -name cpu_clk -source [get_ports clk] -divide_by 100 [get
 set_property PACKAGE_PIN U18 [get_ports rst]
 set_property IOSTANDARD LVCMOS33 [get_ports rst]
 
+## BTNU = memory-mapped button, read with lw at 0x300 (Task 1 FSM reset)
+set_property PACKAGE_PIN T18 [get_ports btnU]
+set_property IOSTANDARD LVCMOS33 [get_ports btnU]
+
 ## Switches SW0-SW15
 set_property PACKAGE_PIN V17 [get_ports {switches[0]}]
 set_property PACKAGE_PIN V16 [get_ports {switches[1]}]

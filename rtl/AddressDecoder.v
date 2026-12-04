@@ -28,6 +28,7 @@ module AddressDecoder(
     input  wire        writeEnable,
     input  wire [31:0] writeData,
     input  wire [15:0] switches_in,
+    input  wire        button_in,      // BTNU, read at 0x300
     output wire [31:0] readData,
     output wire [15:0] leds_out
 );
@@ -39,6 +40,7 @@ module AddressDecoder(
     wire DataMemSelect = (address[9:8] == 2'b00);
     wire LEDSelect     = (address[9:8] == 2'b01);
     wire SwitchSelect  = (address[9:8] == 2'b10);
+    wire ButtonSelect  = (address[9:8] == 2'b11);
 
     wire DataMemWrite  = writeEnable & DataMemSelect;
     wire DataMemRead   = readEnable & DataMemSelect;
@@ -73,6 +75,7 @@ module AddressDecoder(
 
     assign readData = (DataMemSelect) ? memReadData :
                       (SwitchSelect)  ? switchReadData :
+                      (ButtonSelect)  ? {31'd0, button_in} :
                       32'h00000000;
 
 endmodule
