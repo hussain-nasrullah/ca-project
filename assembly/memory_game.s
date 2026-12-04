@@ -2,17 +2,18 @@
 # LED Memory Game (RISC-V, single-cycle processor, 1 MHz)
 #
 # How to play:
-#   1. After reset the game starts at once. Raised switches
-#      blink first; put all switches down to start the round.
+#   1. Each game starts with all LEDs on for 2 s. If any switch
+#      is up, the raised switches blink; put all switches down to
+#      start the round.
 #   2. LEDs show a random pattern.
 #   3. The pattern hides. Flip up the matching switches, any order.
-#   4. Wrong switch = game over. All correct = next level.
+#   4. Wrong switch = game over. All correct = all LEDs on for
+#      1 s, then next level.
 #   5. Each level: one more LED, less time to see it.
 #   6. Game over: the correct pattern blinks 3 times. Then the
 #      left 4 LEDs stay on and the right LEDs show the level
-#      reached (binary), for at least 2 s and until all switches
-#      are down. Win: all LEDs blink 5 times.
-#   7. A new game starts when all switches are down.
+#      reached (binary) for 2 s. Win: all LEDs blink 5 times.
+#   7. After game over or win a new game starts (step 1).
 #
 # Memory map (AddressDecoder selects on address[9:8]):
 #   0x000 - 0x0FF  data memory (stack)
@@ -33,7 +34,7 @@
 # x9 is 0 after reset, so the first pattern after reset is always
 # the same. Player timing in get_input mixes x9 after that.
 #
-# New instructions used: lui, blt, bge
+# Additional instructions: jal, jalr, bne, blt, bge, lui
 # ============================================================
 
 main:
@@ -43,6 +44,13 @@ main:
     new_game:
         addi x18, x0, 2          # level 1 = 2 LEDs
         addi x20, x0, 2000       # show pattern for 2000 ms
+        addi x5, x0, -1
+        sw   x5, 0(x8)           # all LEDs on: new game
+        addi x10, x0, 2000
+        jal  x1, delay           # for 2 s
+        sw   x0, 0(x8)           # LEDs off
+        addi x10, x0, 500
+        jal  x1, delay           # short gap before the first pattern
 
         round:
             jal  x1, wait_switches_down
@@ -62,7 +70,8 @@ main:
             # ---- player was correct ----
             addi x10, x0, -1         # all LEDs
             addi x11, x0, 1
-            jal  x1, blink           # blink all LEDs once
+            addi x12, x0, 1000
+            jal  x1, blink           # blink all LEDs once, 1 s on, 1 s off
 
             addi x5, x0, 12
             bge  x18, x5, win        # 12 LEDs done -> player wins
@@ -77,20 +86,19 @@ main:
     lose:
         add  x10, x19, x0        # show the correct pattern
         addi x11, x0, 3
+        addi x12, x0, 250
         jal  x1, blink           # blink it 3 times
         lui  x5, 0xF             # x5 = 0xF000 (left 4 LEDs)
         or   x5, x5, x18         # add level reached (binary)
         sw   x5, 0(x8)           # show game over + level
         addi x10, x0, 2000
-        jal  x1, delay           # keep it on for at least 2 s
-        lose_wait:
-            lw   x5, 256(x8)         # read switches
-            bne  x5, x0, lose_wait   # keep display until all switches down
+        jal  x1, delay           # keep it on for 2 s
         jal  x0, new_game
 
     win:
         addi x10, x0, -1         # all LEDs
         addi x11, x0, 5
+        addi x12, x0, 250
         jal  x1, blink           # blink all LEDs 5 times
         jal  x0, new_game
 
@@ -216,10 +224,11 @@ get_input:
 
 
 # ------------------------------------------------------------
-# blink: blink LEDs (250 ms on, 250 ms off).
+# blink: blink LEDs (x12 ms on, x12 ms off).
 #
 # Input:  x10 = LEDs to blink
 #         x11 = how many times
+#         x12 = on time and off time in ms
 # Output: none
 # ------------------------------------------------------------
 blink:
@@ -231,10 +240,10 @@ blink:
     add  x22, x11, x0        # x22 = times left
     bl_loop:
         sw   x21, 0(x8)          # LEDs on
-        addi x10, x0, 250
+        add  x10, x12, x0
         jal  x1, delay
         sw   x0, 0(x8)           # LEDs off
-        addi x10, x0, 250
+        add  x10, x12, x0
         jal  x1, delay
         addi x22, x22, -1
         bne  x22, x0, bl_loop    # more blinks left -> repeat

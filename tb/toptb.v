@@ -11,7 +11,7 @@
 //
 //   CLK_DIV = 2 here, so the CPU runs at 50 MHz and the test ends sooner.
 //   Program delays count instructions, so the game behaves the same.
-//   Needs about 180 ms of simulated time: use "run -all".
+//   Needs about 200 ms of simulated time: use "run -all".
 //////////////////////////////////////////////////////////////////////////////////
 
 module tb_TopLevelProcessor();
@@ -115,6 +115,7 @@ module tb_TopLevelProcessor();
 
         // Game starts at once after reset
         wait (level == 2);
+        wait (LEDs == 16'hFFFF);        // all LEDs on for 2 s: new game
         $display("[%0t] game started", $time);
 
         // Round 1: correct
@@ -132,7 +133,7 @@ module tb_TopLevelProcessor();
             $display("FAIL: level %0d, expected 3", level);
         end
 
-        // The display must stay (2 s hold, then until all switches are down)
+        // The display must stay for the 2 s hold
         #100_000;
         if (LEDs !== (16'hF000 | level[15:0])) begin
             errors = errors + 1;
