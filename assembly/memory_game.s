@@ -2,16 +2,17 @@
 # LED Memory Game (RISC-V, single-cycle processor, 1 MHz)
 #
 # How to play:
-#   1. After reset, flip any switch up, then put all switches
-#      down. The game starts.
-#   2. LEDs show the level (a bar), then a random pattern.
+#   1. After reset the game starts at once. Raised switches
+#      blink first; put all switches down to start the round.
+#   2. LEDs show a random pattern.
 #   3. The pattern hides. Flip up the matching switches, any order.
 #   4. Wrong switch = game over. All correct = next level.
 #   5. Each level: one more LED, less time to see it.
 #   6. Game over: the correct pattern blinks 3 times. Then the
 #      left 4 LEDs stay on and the right LEDs show the level
-#      reached (binary). Win: all LEDs blink 5 times.
-#   7. To play again, flip any switch up, then all switches down.
+#      reached (binary), for at least 2 s and until all switches
+#      are down. Win: all LEDs blink 5 times.
+#   7. A new game starts when all switches are down.
 #
 # Memory map (AddressDecoder selects on address[9:8]):
 #   0x000 - 0x0FF  data memory (stack)
@@ -27,9 +28,10 @@
 #   x19 = pattern
 #   x20 = show time in ms
 #
-# All functions use x8 (I/O base). wait_switch_up, get_input,
-# next_rand and make_pattern (through next_rand) also change x9
-# (random state).
+# All functions use x8 (I/O base). get_input, next_rand and
+# make_pattern (through next_rand) also change x9 (random state).
+# x9 is 0 after reset, so the first pattern after reset is always
+# the same. Player timing in get_input mixes x9 after that.
 #
 # New instructions used: lui, blt, bge
 # ============================================================
@@ -39,15 +41,11 @@ main:
     addi x8, x0, 0x100       # x8 = 0x100 (I/O base)
 
     new_game:
-        jal  x1, wait_switch_up  # wait for player, mix random state
         addi x18, x0, 2          # level 1 = 2 LEDs
         addi x20, x0, 2000       # show pattern for 2000 ms
 
         round:
             jal  x1, wait_switches_down
-
-            add  x10, x18, x0
-            jal  x1, show_level      # show level as a bar
 
             add  x10, x18, x0
             jal  x1, make_pattern    # x10 = random pattern
@@ -83,6 +81,11 @@ main:
         lui  x5, 0xF             # x5 = 0xF000 (left 4 LEDs)
         or   x5, x5, x18         # add level reached (binary)
         sw   x5, 0(x8)           # show game over + level
+        addi x10, x0, 2000
+        jal  x1, delay           # keep it on for at least 2 s
+        lose_wait:
+            lw   x5, 256(x8)         # read switches
+            bne  x5, x0, lose_wait   # keep display until all switches down
         jal  x0, new_game
 
     win:
@@ -90,22 +93,6 @@ main:
         addi x11, x0, 5
         jal  x1, blink           # blink all LEDs 5 times
         jal  x0, new_game
-
-
-# ------------------------------------------------------------
-# wait_switch_up: wait until any switch is up.
-# Loop count depends on player timing, so it mixes the
-# random state.
-#
-# Input:  none
-# Output: x9 = new random state
-# ------------------------------------------------------------
-wait_switch_up:
-    wsu_loop:
-        addi x9, x9, 1           # mix player timing into random
-        lw   x5, 256(x8)         # read switches
-        beq  x5, x0, wsu_loop    # all down -> keep waiting
-    jalr x0, 0(x1)
 
 
 # ------------------------------------------------------------
@@ -132,29 +119,6 @@ wait_switches_down:
         lw   x1, 0(x2)           # restore return address
         addi x2, x2, 4
         jalr x0, 0(x1)
-
-
-# ------------------------------------------------------------
-# show_level: show the level as a bar of LEDs for 1 second.
-#
-# Input:  x10 = level (number of LEDs in the bar)
-# Output: none
-# ------------------------------------------------------------
-show_level:
-    addi x2, x2, -4
-    sw   x1, 0(x2)
-    addi x5, x0, 1
-    sll  x5, x5, x10         # x5 = 1 << level
-    addi x5, x5, -1          # x5 = bar of 'level' LEDs
-    sw   x5, 0(x8)           # show bar
-    addi x10, x0, 1000
-    jal  x1, delay           # wait 1 s
-    sw   x0, 0(x8)           # LEDs off
-    addi x10, x0, 300
-    jal  x1, delay           # short gap
-    lw   x1, 0(x2)
-    addi x2, x2, 4
-    jalr x0, 0(x1)
 
 
 # ------------------------------------------------------------

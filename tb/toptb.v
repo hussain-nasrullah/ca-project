@@ -2,9 +2,10 @@
 //////////////////////////////////////////////////////////////////////////////////
 // Module Name: tb_TopLevelProcessor
 // Description: Plays two rounds of memory_game.s on topProcessor.
-//   Start:   flip SW15 up, then down.
+//   Start:   game starts right after reset (all switches down).
 //   Round 1: flip the correct switches -> all LEDs blink.
-//   Round 2: flip a wrong switch -> game over display (0xF000 | level).
+//   Round 2: flip a wrong switch -> game over display (0xF000 | level),
+//            held while the wrong switch stays up.
 //   Every lui, blt and bge the CPU runs is checked against the
 //   RISC-V definition.
 //
@@ -83,18 +84,13 @@ module tb_TopLevelProcessor();
     // ------------------------------------------------------------
     // Player
     // ------------------------------------------------------------
-    function [15:0] bar(input [31:0] n);
-        bar = (16'd1 << n) - 16'd1;
-    endfunction
-
-    // Wait for level bar and pattern, then flip switches.
+    // Wait for the pattern, then flip switches.
     task play_round(input correct);
         reg [15:0] shown;
         reg [15:0] wrong;
         integer i;
         begin
-            wait (LEDs == bar(level));      // level bar
-            wait (LEDs == 16'd0);
+            wait (LEDs == 16'd0);           // previous display off
             wait (LEDs != 16'd0);           // pattern on
             shown = LEDs;
             wait (LEDs == 16'd0);           // pattern hidden
@@ -117,10 +113,8 @@ module tb_TopLevelProcessor();
     initial begin
         #100 rst = 0;
 
-        // Start: flip SW15 up, then down
-        #1000 switches = 16'h8000;
-        wait (LEDs == 16'h8000);
-        switches = 16'd0;
+        // Game starts at once after reset
+        wait (level == 2);
         $display("[%0t] game started", $time);
 
         // Round 1: correct
@@ -136,6 +130,13 @@ module tb_TopLevelProcessor();
         if (level != 3) begin
             errors = errors + 1;
             $display("FAIL: level %0d, expected 3", level);
+        end
+
+        // The display must stay (2 s hold, then until all switches are down)
+        #100_000;
+        if (LEDs !== (16'hF000 | level[15:0])) begin
+            errors = errors + 1;
+            $display("FAIL: game over display not held, LEDs = %h", LEDs);
         end
 
         if (n_lui == 0 || n_blt == 0 || n_bge == 0) begin
